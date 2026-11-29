@@ -14,9 +14,8 @@ so it audits top-to-bottom.
 - [x] `cancel_swap` — maker reclaims before any fill
 - [x] `expire` — permissionless refund after the deadline
 - [x] `make_offer` / `accept_offer` / `withdraw_offer` / `expire_offer` — the bid/offer queue
-- [ ] `S_TAKER` private/targeted swaps (named-counterparty OTC) — layout reserved,
-      NOT yet enforced; today every swap is fillable by any taker
-      (see `THREAT_MODEL.md` → Known gaps)
+- [x] `S_TAKER` private/targeted swaps (named-counterparty OTC) — this source enforces a
+      non-zero `S_TAKER` in `fill` (`src/settle.rs`)
 - [x] validator suites: **happy 48/48 + adversarial 51/51**
 - [x] **P0 PDA-reuse rug found & fixed** (terms-pinned offers + slippage) — see `THREAT_MODEL.md`
 

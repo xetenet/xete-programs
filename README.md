@@ -91,8 +91,9 @@ not recorded in this repository.
 
 ## Scope
 
-This repo is the **on-chain program source** — the part `solana-verify` can prove
-byte-for-byte. The relay / message server and the client apps are separate systems and are
+This repo is the **on-chain program source** that `solana-verify` compares with the deployed
+bytes; see Mainnet status for the current result. The swap program's compiled-in `security_txt`
+string says "reproducible verified build"; only a redeploy can change that string. The relay / message server and the client apps are separate systems and are
 not required to verify these programs.
 
 ## License

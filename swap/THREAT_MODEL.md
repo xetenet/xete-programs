@@ -119,8 +119,8 @@ mints so a user sees a clean "unsupported" message instead of a failed transacti
    an auditable commitment; on-chain settlement does **not** gate on it. For on-chain
    assets the give-leg *is* the asset, so this is fine. Binding an **off-chain** item to a
    transfer is the "rung 2 / hard" problem and is explicitly out of scope here.
-5. **Targeted (private) swaps reserved, not active.** `S_TAKER` is laid out but unused;
-   today every swap is fillable by any taker. **Plan:** enforce `S_TAKER` when non-zero.
+5. **Targeted (private) swaps.** This source enforces a non-zero `S_TAKER` in `fill`
+   (`src/settle.rs`); a swap with a zero `S_TAKER` is fillable by any taker.
 
 ## The PDA-reuse rug — found and fixed (2026-06-07)
 

@@ -29,7 +29,7 @@ model and the honest list of known gaps are in [`THREAT_MODEL.md`](THREAT_MODEL.
 
 ## Reproducible build
 
-A clean `cargo clean && cargo build-sbf` reproduces the release artifact bit-for-bit.
+The build is pinned to the toolchain above. On 2026-11-29 `verify-from-repo` did not reproduce the deployed program; see the README, Mainnet status.
 
 The **default** `solana-verify` image is too old — its Cargo 1.84 cannot parse our
 `edition2024` transitive dependencies — so the base image must be pinned to the toolchain

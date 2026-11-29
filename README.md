@@ -1,9 +1,6 @@
 # xete-programs
 
-The on-chain Solana programs behind [xete](https://xete.net). Each ships a
-**reproducible, verifiable build** — what runs on mainnet is byte-identical to the source
-in this repo. Verify any of them yourself with
-[`solana-verify`](https://github.com/Ellipsis-Labs/solana-verifiable-build); no trust required.
+Two Solana programs behind xete: an immutable, non-custodial settlement program and an upgradeable OTC / sealed-order swap program whose upgrade authority is one key. Both are deployed on mainnet. The settlement program has no upgrade authority and holds funds in program-derived accounts that only the depositor's and beneficiary's keys can move. The swap program also holds escrow in program-derived accounts, but one key can upgrade it, so its logic can be changed by that key's holder (see [Mainnet status](#mainnet-status)). Website: [xete.net](https://xete.net).
 
 ## Programs
 
@@ -12,31 +9,78 @@ in this repo. Verify any of them yourself with
 | **Swap / OTC** | `AXTSWAPVuUPivum39Fh2N6AS6SsktpABDpBLePknyvUD` | [`swap/`](swap/) | `xete-swap` |
 | **Settlement** | `GPCsJ6kvrQ61wDG8bpP8315ge7AHfmsUHdxTD7LQ6CoJ` | [`program/lean/`](program/lean/) | `xete-tab` |
 
-## Verify it yourself
+## Verify the mainnet bytecode (one command per program)
+
+Needs [`solana-verify`](https://github.com/Ellipsis-Labs/solana-verifiable-build) and Docker.
 
 ```sh
-# Swap / OTC program
 solana-verify verify-from-repo -um \
   --program-id AXTSWAPVuUPivum39Fh2N6AS6SsktpABDpBLePknyvUD \
   --mount-path swap --library-name xete_swap \
+  --base-image solanafoundation/solana-verifiable-build:4.0.0 \
+  --commit-hash eb18520c1077b4885ad6102f3b7809c0fa6c2132 \
   https://github.com/xetenet/xete-programs
 
-# Settlement program
 solana-verify verify-from-repo -um \
   --program-id GPCsJ6kvrQ61wDG8bpP8315ge7AHfmsUHdxTD7LQ6CoJ \
   --mount-path program/lean --library-name xete_tab \
+  --base-image solanafoundation/solana-verifiable-build:4.0.0 \
+  --commit-hash 2fcccd33ddf0b311465f73c47ff6c26f995cc410 \
   https://github.com/xetenet/xete-programs
 ```
 
-Add `--remote` to also submit the result to the public
-[OtterSec verified-builds](https://verify.osec.io) registry.
+The command clones the repository at the commit given by `--commit-hash`, builds the source in
+Docker, and compares the SHA-256 of the build with the SHA-256 of the program's on-chain
+executable. A match means the deployed bytes come from this source at that commit. Nothing is
+taken from a local checkout.
 
-**Toolchain.** The mainnet programs were built with **Agave `solana-cli 4.0.0`,
-`cargo 1.96`, `platform-tools v1.53`** (`rustc 1.89`). A byte-identical `solana-verify`
-build needs a base image carrying that toolchain — pass `--base-image` if your
-`solana-verify` default is older (its stock image predates Agave 4.0 and can't parse the
-`edition2024` transitive dependency). Every program commits its `Cargo.lock`, so the
-dependency graph is pinned.
+The two commits above come from `git log` and the deploy dates in
+[Mainnet status](#mainnet-status). `2fcccd3` added `program/lean/`, which has not changed
+since; the settlement program was last deployed on 2026-06-02, the day before that commit.
+`eb18520` is the last commit before the swap program's last deployment on 2026-07-31 UTC;
+`swap/src/` is identical in it and in `main`. Whether the deployed bytes were built from these
+commits is what the command tests. Both commands were run on 2026-11-29; the results are in
+[Mainnet status](#mainnet-status).
+
+To record a match in the OtterSec registry, accept the PDA upload that `verify-from-repo`
+offers, then run `solana-verify remote submit-job --program-id <id> --uploader <address>`.
+
+## Mainnet status
+
+Read on 2026-11-28 from public sources only (OtterSec registry and the public mainnet RPC,
+`https://api.mainnet-beta.solana.com`). The `verify-from-repo` row is from running the two
+commands above on 2026-11-29.
+
+| | Swap / OTC | Settlement |
+|---|---|---|
+| Loader | BPF Loader Upgradeable | BPF Loader Upgradeable |
+| Program-data account | `GN1EsH4KSUcm1B1LuFwB6wVkJQLGJkVh9Mfo6pzUDfYu` | `2wtDtvnCyLSu7v9LA2eHxx9h97feoJyH9UbA4bM15hNJ` |
+| Upgrade authority | `9zHPVcHhBeZBCLcw8NMWvAQqLWmMNBrcuiYVwyUcwFds` (upgradeable) | none (immutable) |
+| Last deployed, slot | 436279141 (2026-07-31 03:23 UTC) | 423886002 (2026-06-02 20:55 UTC) |
+| Program-data account size | 344133 bytes | 17149 bytes |
+| `verify-from-repo`, 2026-11-29 | mismatch: build `aa3a6f9b0f1b8c1116945921afcda107f45fdbe5e34dcea3ae2d4dff1b334f3c`, on-chain `6cea8290f8d364ae650910ae36e49ffe421c9a6ed295de8101037952d8c0a4fc` | stops before building: `program/lean/` has no `Cargo.lock` |
+| OtterSec registry, `GET /status/<id>` | `is_verified: false`, `message: "On chain program not verified"`, `on_chain_hash: ""` | `is_verified: false`, `message: "On chain program not verified"`, `on_chain_hash: ""` |
+
+What is confirmed: the settlement program has no upgrade authority; the swap program has
+one. What is not confirmed: that either program's on-chain bytes match this source. On
+2026-11-29 the swap command built a program whose hash differs from the on-chain hash, so
+this source at that commit does not reproduce the deployed swap program. The settlement
+command stops before building because `program/lean/` has no `Cargo.lock`. Neither program
+has an entry in the OtterSec registry.
+
+Known gaps behind those results:
+
+- `swap/` has been unchanged in source since the 2026-07-05 snapshot commit, while the
+  swap program's last deployment is dated 2026-07-31. The mismatch is consistent
+  with the deployed build coming from later source.
+- `swap/Cargo.lock` is committed. `program/lean/` has no `Cargo.lock` in this repository, so
+  the settlement dependency versions are not pinned here.
+
+**Toolchain.** The swap build record names Agave `solana-cli 4.0.0`, `cargo 1.96` and
+`platform-tools v1.53` ([`swap/DEPLOY_RUNBOOK.md`](swap/DEPLOY_RUNBOOK.md)). The
+`solana-verify` default image uses Cargo 1.84 and cannot parse the `edition2024`
+dependencies, so pass `--base-image` as shown. The toolchain for the settlement build is
+not recorded in this repository.
 
 ## Layout
 

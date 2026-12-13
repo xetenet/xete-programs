@@ -13,7 +13,7 @@ The swap program was upgraded on 2026-12-13 UTC. On the deployed program:
   35, 40 and 43).
 - Cancel, expire, withdraw and claim still work for positions that are already open.
 
-Deployed executable: SHA-256 `ba7367adb56c51b47142b138116ec75424c6156d9858d84dd118cb14f05feedb`, 274872 bytes, SBPFv3, slot 480895638.
+Deployed executable: SHA-256 `88cef216998d58b4391eb9708a2d966e853f17170ac6bc7987e87a275baad12d`, 274872 bytes, SBPFv3, slot 480908725.
 **The source in `swap/` is not the source of the deployed program** and does not reproduce it.
 The documents under `swap/` describe the published source, not the deployed program.
 
@@ -71,7 +71,7 @@ commands above on 2026-11-29.
 | Loader | BPF Loader Upgradeable | BPF Loader Upgradeable |
 | Program-data account | `GN1EsH4KSUcm1B1LuFwB6wVkJQLGJkVh9Mfo6pzUDfYu` | `2wtDtvnCyLSu7v9LA2eHxx9h97feoJyH9UbA4bM15hNJ` |
 | Upgrade authority | `9zHPVcHhBeZBCLcw8NMWvAQqLWmMNBrcuiYVwyUcwFds` (upgradeable) | none (immutable) |
-| Last deployed, slot | 480895638 (2026-12-13 UTC) | 423886002 (2026-06-02 20:55 UTC) |
+| Last deployed, slot | 480908725 (2026-12-13 UTC) | 423886002 (2026-06-02 20:55 UTC) |
 | Program-data account size | 274917 bytes | 17149 bytes |
 | `verify-from-repo`, 2026-11-29 (before the upgrade) | mismatch: build `aa3a6f9b0f1b8c1116945921afcda107f45fdbe5e34dcea3ae2d4dff1b334f3c`, on-chain `6cea8290f8d364ae650910ae36e49ffe421c9a6ed295de8101037952d8c0a4fc` | stops before building: `program/lean/` has no `Cargo.lock` |
 | OtterSec registry, `GET /status/<id>` | `is_verified: false`, `message: "On chain program not verified"`, `on_chain_hash: ""` | `is_verified: false`, `message: "On chain program not verified"`, `on_chain_hash: ""` |

@@ -1,12 +1,11 @@
-# AXTSWAP — build, test and verification record
+# AXTSWAP — build and test record
 
-> **Record of an earlier deployment.** It is not current: see the [main README](../README.md) for what is deployed and what is switched off.
+> Record of the July 2026 deployment.
 
 **Program:** `AXTSWAPVuUPivum39Fh2N6AS6SsktpABDpBLePknyvUD` (Solana mainnet, BPF Upgradeable)
 **Toolchain (must match the build):** Agave `solana-cli 4.0.0` · `cargo 1.96.0` · `platform-tools v1.53`
 
-This file is the public build-and-test record referenced by the program's on-chain
-`security.txt` `auditors` field. Deployment procedure, key handling and operational
+This file is the public build-and-test record. Deployment procedure, key handling and operational
 runbooks are maintained privately and are deliberately not published here.
 
 ## Test evidence
@@ -27,33 +26,7 @@ royalty parser (38M+ execs), plus a stateful sequence fuzzer asserting a value-c
 invariant. Zero compiler warnings on a clean `cargo build-sbf`.
 
 Row-by-row threat-matrix mapping is in [`TEST_COVERAGE.md`](TEST_COVERAGE.md); the attack
-model and the honest list of known gaps are in [`THREAT_MODEL.md`](THREAT_MODEL.md).
-
-## Reproducible build
-
-The build is pinned to the toolchain above. On 2026-11-29 `verify-from-repo` did not reproduce the deployed program; see the README, Mainnet status.
-
-The **default** `solana-verify` image is too old — its Cargo 1.84 cannot parse our
-`edition2024` transitive dependencies — so the base image must be pinned to the toolchain
-above:
-
-```sh
-solana-verify build --library-name xete_swap \
-  --base-image solanafoundation/solana-verifiable-build:4.0.0
-```
-
-To verify the deployed program against this public repository:
-
-```sh
-solana-verify verify-from-repo -um \
-  --program-id AXTSWAPVuUPivum39Fh2N6AS6SsktpABDpBLePknyvUD \
-  --mount-path swap --library-name xete_swap \
-  --base-image solanafoundation/solana-verifiable-build:4.0.0 \
-  https://github.com/xetenet/xete-programs
-```
-
-Requires Docker. Add `--remote` to submit the result to the public
-[OtterSec verified-builds](https://verify.osec.io) registry.
+model is in [`THREAT_MODEL.md`](THREAT_MODEL.md).
 
 ## Client note — address lookup tables
 

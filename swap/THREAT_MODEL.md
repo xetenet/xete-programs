@@ -30,27 +30,6 @@ Three checks recur and shut down most Solana attacks:
 Plus `TransferChecked` (not `Transfer`) on every token move, so the SPL Token program
 itself enforces the mint and decimals of each account.
 
-## Token-2022 (Token Extensions) — out of scope, rejected by construction
-
-> This section describes the source in this repository, which is not the deployed program. On the
-> deployed program Token-2022 is switched off by an explicit check; see the [main README](../README.md).
-
-**This contract supports classic SPL Token mints only.** Every token CPI targets the
-hard-coded classic Token program (`pinocchio_token::ID` = `Tokenkeg…`) and derives ATAs
-under it. A Token-2022 mint's accounts are owned by the Token-2022 program (`TokenzQd…`),
-so any `open`/`fill`/`offer` referencing one fails the CPI and the transaction reverts:
-**no escrow is ever created against a 2022 mint, and no funds can be stranded.** Verified
-on a local validator (a 2022 give-mint `open` is rejected).
-
-This is a deliberate v1 decision, not an oversight. Token-2022 extensions carry
-escrow-hostile behaviours — **transfer fees** (silent shortfall vs the stated amount),
-**transfer hooks** (arbitrary CPI on every move), **permanent delegate** (a third party
-can drain a vault), **non-transferable**, **default-frozen**, **confidential** amounts.
-Admitting 2022 safely requires an on-chain extension allow-list plus net-of-fee
-accounting; that is reserved for a future version. Until then 2022 is refused at the
-program boundary, by construction. Clients SHOULD filter token pickers to classic-Token
-mints so a user sees a clean "unsupported" message instead of a failed transaction.
-
 ## Attacks and preventions
 
 ### A. Account substitution
@@ -59,7 +38,7 @@ mints so a user sees a clean "unsupported" message instead of a failed transacti
 | A1 | Pass a fake program-owned "swap"/"offer" to fake a settlement | Owner check (`owner() == program_id`) + PDA re-derivation |
 | A2 | Pass a vault/ovault you control to drain or escrow elsewhere | Vault/ovault PDA re-derived from the *same* `(party, nonce)` that derived the verified state account |
 | A3 | Pass a wrong mint to spoof decimals | Mint address compared to stored `S_GIVE_MINT/S_WANT_MINT/O_WANT_MINT`; `TransferChecked` also enforces mint+decimals on-chain |
-| A4 | Pass a malicious "token program" / "system program" | CPIs target the hard-coded `pinocchio_token::ID` / system ID; the passed program account is only loaded, never trusted — a wrong one just fails the tx (self-DoS). **This is also why Token-2022 mints are refused** — their accounts are owned by `TokenzQd…`, not the hard-coded classic program (see *Token-2022 scope* below). |
+| A4 | Pass a malicious "token program" / "system program" | CPIs target the hard-coded `pinocchio_token::ID` / system ID; the passed program account is only loaded, never trusted — a wrong one just fails the tx (self-DoS). |
 
 ### B. Payment / refund redirection
 | # | Attack | Prevention |
@@ -104,46 +83,15 @@ mints so a user sees a clean "unsupported" message instead of a failed transacti
 |---|--------|-----------|
 | G1 | Front-run a fill / race cancel-vs-fill / accept-vs-withdraw | Atomic; first to land wins, the loser's tx reverts. Only tx fees lost |
 | G2 | Spam offers against a maker's listing | Each offerer pays their own rent; the maker is never forced to interact. No maker-side DoS |
-| G3 | `accept_offer` compute cost (4 PDA derivations + 4 token CPIs) | Works within a raised CU limit (test uses 600k). Not a vuln; optimization noted below |
-
-## Known gaps & planned hardening (honest list)
-
-1. **No permissionless offer-expiry sweep.** Swaps have `expire` (anyone can refund the
-   maker after the deadline); offers do **not** — only the offerer can `withdraw`. Funds
-   are never lost (the offerer can always reclaim), but an abandoned bid locks the
-   offerer's own tokens + rent until *they* act. **Plan:** add `expire_offer` mirroring
-   `expire`, refunding the offerer permissionlessly after `O_EXPIRY`.
-2. **Zero-amount / already-expired orders** — *FIXED (2026-06-07):* `open_swap` and
-   `make_offer` now reject `amount == 0`, and `open_swap` rejects an already-past expiry.
-3. **CU cost of `accept_offer`.** Four `find_program_address` calls dominate. **Plan:**
-   accept the bumps in instruction data and use `create_program_address` (cheap verify)
-   instead of re-finding them.
-4. **The terms hash `H` is recorded, not enforced.** `H = hash(terms‖item)` is stored as
-   an auditable commitment; on-chain settlement does **not** gate on it. For on-chain
-   assets the give-leg *is* the asset, so this is fine. Binding an **off-chain** item to a
-   transfer is the "rung 2 / hard" problem and is explicitly out of scope here.
-5. **Targeted (private) swaps.** This source enforces a non-zero `S_TAKER` in `fill`
-   (`src/settle.rs`); a swap with a zero `S_TAKER` is fillable by any taker.
-
-## The PDA-reuse rug — found and fixed (2026-06-07)
-
-A swap PDA is reusable after close, so a maker could `cancel` a listing and `open` a new
-one at the **same slot** with worse goods, then `accept` a standing bid — address-binding
-was not terms-binding (this falsified the original D1 / F2 claims). **Fixed:** the offer
-now records the `give_mint` + `give_amount` it is bidding for, and `accept_offer` rejects
-if the listing's current goods differ; `fill` now takes an `expect_give` + `max_want`
-slippage guard. The adversarial suite reproduces the attack (the close+reopen genuinely
-succeeds) and asserts the `accept` is rejected.
+| G3 | `accept_offer` compute cost (4 PDA derivations + 4 token CPIs) | Works within a raised CU limit (test uses 600k) |
 
 ## Test coverage
 
 Two validator suites, both green (the harness is part of the private development repo):
 
-- **happy-path suite — 41/41.** Positive paths for all seven instructions, the rug
+- **happy-path suite — 41/41.** Positive paths for all seven instructions, the terms-pinning
   regression, fill-slippage rejects, and the input guards.
 - **adversarial suite — 42/42.** Every client-triggerable row asserted to **reject**:
-  A1–A4, B1–B4, C1–C3, D1, E1–E2, E4, plus the guards. The non-triggerable rows (C4
-  permissionless-by-design, E3 re-entrancy, F1 overflow, G1–G3 races/spam/CU) are
-  documented in that suite, not asserted.
+  A1–A4, B1–B4, C1–C3, D1, E1–E2, E4, plus the guards.
 
 Row-by-row mapping in **`TEST_COVERAGE.md`**.

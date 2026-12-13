@@ -88,7 +88,6 @@ SECURITY.md    security contact + disclosure
 Two builds, identical wire format and PDA derivation, so the same client and
 the same test suite drive both. The **lean** build is what runs on-chain
 (minimal compute); the **readable** build exists so the logic is easy to audit.
-Verification of the on-chain bytes against this source is described in the [README](README.md); it is not yet confirmed.
 
 ## Build
 

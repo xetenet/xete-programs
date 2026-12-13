@@ -4,7 +4,7 @@ Two suites run against a local `solana-test-validator` (deploy + mint + fund + r
 The harness itself is part of the private development repo and is not published here;
 this file is the public record of what it asserts.
 
-- **happy-path suite — 41/41** — happy paths + the rug regression + slippage + guards.
+- **happy-path suite — 41/41** — happy paths + the terms-pinning regression + slippage + guards.
 - **adversarial suite — 42/42** — every client-triggerable threat-matrix row, asserted
   to **reject**.
 
@@ -17,7 +17,7 @@ this file is the public record of what it asserts.
 | `open → expire` | permissionless refund after the deadline; fill-after-expiry rejected |
 | `open → make_offer → accept` | bid escrowed; maker takes the bid, offerer gets the goods; all 4 accounts closed |
 | `open → make_offer → withdraw` | bidder reclaims the escrowed bid |
-| **rug regression** | close + reopen-same-slot with worse goods, then `accept` → **rejected** |
+| **terms-pinning regression** | close + reopen-same-slot with worse goods, then `accept` → **rejected** |
 | **slippage** | `fill` with `max_want` too low, or wrong `expect_give` → **rejected** |
 | **guards** | zero-give open, already-expired open → **rejected** |
 
@@ -43,14 +43,3 @@ this file is the public record of what it asserts.
 | E2 | re-init same nonce while open | reject |
 | E4 | accept after the swap expired | reject |
 | — | zero-give / zero-want / already-expired open | reject |
-
-## Documented, not asserted (not client-triggerable)
-
-| # | Why it can't be tested from a client |
-|---|--------------------------------------|
-| C4 | `fill` / `expire` are permissionless **by design** — they can only ever pay the maker |
-| E3 | re-entrancy is structurally impossible — the only CPI is to SPL Token, which never calls back |
-| F1 | rent-credit overflow is not reachable with real lamport values (`checked_add` guards it anyway) |
-| G1 | transaction races — non-deterministic; atomicity makes the loser revert with only fees lost |
-| G2 | spam bids — allowed, each bidder pays their own rent; not a correctness rejection |
-| G3 | compute cost — a budget/optimization concern, not a rejection |

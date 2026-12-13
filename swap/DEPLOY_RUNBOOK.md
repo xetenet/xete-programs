@@ -1,5 +1,7 @@
 # AXTSWAP — build, test and verification record
 
+> **Record of an earlier deployment.** It is not current: see the [main README](../README.md) for what is deployed and what is switched off.
+
 **Program:** `AXTSWAPVuUPivum39Fh2N6AS6SsktpABDpBLePknyvUD` (Solana mainnet, BPF Upgradeable)
 **Toolchain (must match the build):** Agave `solana-cli 4.0.0` · `cargo 1.96.0` · `platform-tools v1.53`
 

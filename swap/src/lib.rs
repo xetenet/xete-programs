@@ -44,11 +44,11 @@ entrypoint!(process);
 solana_security_txt::security_txt! {
     name: "xete AXTSWAP",
     project_url: "https://xete.net",
-    source_code: "https://github.com/xetenet/xete-swap",
+    source_code: "https://github.com/xetenet/xete-programs",
     contacts: "link:https://xete.net",
-    policy: "Escrowless + escrowed OTC settlement for SPL / Token-2022 / pNFT / Metaplex Core assets with negotiated, signature-bound royalties. Assets move only on maker-signed listings or maker-signed sealed orders; no admin path can move user assets. Report issues via https://xete.net; good-faith security research welcomed.",
+    policy: "Escrowless + escrowed OTC settlement for classic SPL tokens and pNFTs with negotiated, signature-bound royalties. Token-2022, Metaplex Core and basket trades are switched off. Assets move only on user-signed listings, offers or sealed orders. The program is upgradeable by its authority. Report issues via https://xete.net; good-faith security research welcomed.",
     preferred_languages: "en",
-    auditors: "Internal: 41-tag localnet integration matrix, host unit + fuzz (ed25519 layout 75M+, royalty parser 38M+), stateful sequence fuzz w/ value-conservation invariant, reproducible verified build. See DEPLOY_RUNBOOK.md."
+    auditors: "Internal review only. The published source is not yet the deployed source."
 }
 
 fn process(program_id: &Pubkey, accounts: &[AccountInfo], data: &[u8]) -> ProgramResult {

@@ -1,5 +1,7 @@
 # xete-swap
 
+> **This describes the published source, not the deployed program.** See the [main README](../README.md) for what is deployed and what is switched off.
+
 Rung 1 of the agent marketplace: **atomic SPL-token ⇄ token settlement** — e.g. an
 agent sells excess on-chain compute tokens for USDC, trustlessly, both legs or neither.
 Separate from the settlement program (`program/`), which handles SOL settlement.
@@ -8,7 +10,7 @@ Native **solana-program** (no framework), hand-laid byte layout, `overflow-check
 release: what runs on chain is exactly what you read. One domain per module under `src/`
 so it audits top-to-bottom.
 
-## Status — all seven instructions live, validator-verified
+## Status of the published source: seven instructions, validator-verified
 - [x] `open_swap` — escrow the give-leg into a program-owned vault + post terms
 - [x] `fill` — atomic two-leg settle at the taker's pinned price (slippage-guarded)
 - [x] `cancel_swap` — maker reclaims before any fill

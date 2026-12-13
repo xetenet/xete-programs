@@ -20,6 +20,9 @@ Facts below were read from the public mainnet RPC on 2026-11-28.
 
 ## Verifiable builds
 
+- The swap program was upgraded on 2026-12-13 UTC. The source in `swap/` is not the deployed source;
+  see the README.
+
 - Instructions: see the README, section "Verify the mainnet bytecode".
 - Status on 2026-11-28: neither program is listed as verified in the OtterSec registry
   (`GET https://verify.osec.io/status/<program-id>` returns `is_verified: false` for both).

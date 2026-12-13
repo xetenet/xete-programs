@@ -32,6 +32,9 @@ itself enforces the mint and decimals of each account.
 
 ## Token-2022 (Token Extensions) — out of scope, rejected by construction
 
+> This section describes the source in this repository, which is not the deployed program. On the
+> deployed program Token-2022 is switched off by an explicit check; see the [main README](../README.md).
+
 **This contract supports classic SPL Token mints only.** Every token CPI targets the
 hard-coded classic Token program (`pinocchio_token::ID` = `Tokenkeg…`) and derives ATAs
 under it. A Token-2022 mint's accounts are owned by the Token-2022 program (`TokenzQd…`),
